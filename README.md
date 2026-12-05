@@ -1,6 +1,6 @@
 <div align="center">
 
-# OpenMausBot
+# OpenMausBot (No telemetry)
 
 **The open-source Grok Bot alternative: your own team of AI bots, in a chat app.**
 
