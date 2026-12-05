@@ -26,7 +26,6 @@ vi.mock("@/state/store", async (original) => {
     },
   };
 });
-vi.mock("@/lib/analytics", () => ({ track: vi.fn() }));
 vi.mock("@/lib/live-call-media", () => ({ dismissLiveNotice: vi.fn() }));
 
 const { KeysPage } = await import("./KeysPage");

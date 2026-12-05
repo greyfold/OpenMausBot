@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import { track } from "@/lib/analytics";
 import { jevRoomRoutingOn } from "@/lib/group-routing";
 import { useStoreRef } from "@/state/store-ref";
 import { useStoreSelector } from "@/state/store-select";
@@ -38,7 +37,6 @@ export function NewRoomPanel({ onClose }: { onClose: () => void }) {
       section,
       setup: { bulletin: "", defaultResponder: newRoomResponder(memberIds, jevRoomRoutingOn(current.config)) },
     });
-    track("room_created", { members: memberIds.length, context: Boolean(section) });
     onClose();
   };
   return (

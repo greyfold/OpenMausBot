@@ -1,5 +1,4 @@
 import { groupDisplayName } from "@/lib/group-name";
-import { directMessageSent, roomMessageSent } from "@/lib/product-events";
 import { TeamAudienceLabel } from "./TeamSideSwitch";
 import { useComposerDictation } from "@/lib/use-composer-dictation"; import { DismissWarning } from "./DismissWarning"; import { composerOrderStyle, useComposerLayout } from "@/lib/composer-layout"; import { isPlaceId } from "@/lib/place-chat";
 import { ComposerForkError, useComposerFork } from "./ComposerFork"; import { SideQuestionDrawer, useComposerSideQuestion } from "./SideQuestionDrawer";
@@ -623,7 +622,6 @@ export function Composer({
         ...(points ? { pointed: points.pointed } : {}), ...(followUp ? { followUp } : {}),
         onError: () => { points?.restore(); restoreDraft(sentDraft); },
       });
-      roomMessageSent(effectiveChannelMode, busy);
     } else if (bot) {
       if (freshPrompt && startedThread) dispatch({ type: "newTask", botId: bot.id });
       const points = effectiveChannelMode === "goal" ? null : takePointedChips(sentThread); const page = effectiveChannelMode === "goal" ? undefined : openPageFor(sentThread);
@@ -632,7 +630,6 @@ export function Composer({
         ...(points ? { pointed: points.pointed } : {}), ...(page ? { openPage: page } : {}), ...(followUp ? { followUp } : {}),
         onError: () => { points?.restore(); restoreDraft(sentDraft); },
       });
-      directMessageSent(state.instances, bot.modelSelection?.instanceId, busy && followUp !== "steer");
     }
     setText("");
     setAttachments([]); picks.clear();

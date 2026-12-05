@@ -120,8 +120,6 @@
   "copyText",
   "desktopAnalytics",
   "desktopAnalytics.enabled",
-  "desktopAnalytics.id",
-  "desktopAnalytics.set",
   "desktopLanguage",
   "desktopLanguage.choice",
   "desktopLanguage.onChange",

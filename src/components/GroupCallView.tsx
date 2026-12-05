@@ -1,6 +1,5 @@
 import { groupDisplayName } from "@/lib/group-name";
 import { useOnCall } from "@/lib/call";
-import { track } from "@/lib/analytics";
 import type { Bot, Group } from "@/state/store";
 import { CallTargetButton, type CallButtonPlacement } from "./CallView";
 import { useAdvancedMode } from "@/lib/interface-mode";
@@ -23,7 +22,6 @@ export function GroupCallButton({ group, members, placement, fill, ink }: { grou
       voices={members.map((member) => member.voice)}
       setupBotId={members.find((member) => !member.voice)?.id ?? members[0]?.id}
       requireExplicitVoices
-      onStart={() => track("group_call_started", { memberCount: members.length })}
     />
   );
 }

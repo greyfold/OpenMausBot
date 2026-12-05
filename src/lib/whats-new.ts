@@ -1,10 +1,8 @@
 import type { CloudAccountState } from "../../electron/cloud-account.mjs";
 import type { CloudOffer } from "../../electron/cloud-home.mjs";
 import { CLOUD_TEAM_TIERS } from "../../electron/cloud-team-plan.mjs";
-import { track } from "@/lib/analytics";
 import { cloudPlanView, moneyBackShort, offerPlanLabel, trialRunning, trialTerms, usd } from "@/lib/cloud-plan";
 import { t } from "@/lib/i18n";
-import { WHATS_NEW_NOTICE } from "@/lib/notices";
 import type { TeamsAction } from "@/lib/teams-whats-new";
 
 /** The plan slides, which sell a Cloud plan or a team. Someone they don't sell to is told what is new instead: `cloudNews`
@@ -129,10 +127,3 @@ export function whatsNewCarousel({ plans, team, teamSold, cloud, apps, staging =
   };
 }
 
-export type WhatsNewAction = "seen" | "next" | "back" | "got_it" | "get_pro" | "see_cloud" | "start_team" | "invite" | "open_apps" | "not_now" | "close";
-
-/** Every step of every slide on `whats_new`. */
-export function reportWhatsNew(action: WhatsNewAction, slide: WhatsNewSlide, view: Pick<WhatsNewView, "audience" | "signedIn" | "team">, campaign: string = WHATS_NEW_NOTICE) {
-  const audience = view.team?.kind === "invite" ? "team_admin" : view.audience === "own" ? "own_plan" : view.audience === "none" ? "no_plan" : "other";
-  track("whats_new", { action, slide, audience, signed_in: view.signedIn, campaign });
-}

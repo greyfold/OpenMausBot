@@ -183,7 +183,7 @@ warning the bot's Settings dialog shows). The approval change is sent with `appl
 - Keys: `withoutKeys` (the engines refusal, now shared) wraps every object value that could carry one; decider and
   image sections drop their key fields, and `read` strips any key, token, secret or password field.
 - Anything that sends data off the computer says so on its card: decision provider, image provider, product update
-  emails (your address goes to MausBot), usage analytics (PostHog).
+  emails (your address goes to MausBot).
 
 **Inventory** (every row of `src/components/settings/settings-index.ts`):
 
@@ -236,7 +236,6 @@ warning the bot's Settings dialog shows). The approval change is sent with `appl
 | talk | `general.talkShortcut` | confirm | window → `talkShortcut.set` |
 | notifications | `general.notificationSounds`, `general.finishedNotifications`, `general.notificationFeed` | safe (existing), confirm, confirm | window; turning device notifications on asks the system first |
 | startup | `general.openAtLogin` | confirm | window → `openAtLogin.set` |
-| analytics | `general.analytics` | confirm | window → `setAnalyticsEnabled` |
 | light-dark, theme | `appearance.skin` | safe (existing) | window |
 | bubbles | `appearance.userBubbles` | confirm | window |
 | tool-calls | `appearance.toolCalls`, `appearance.runCard`, `appearance.chatWidth`, `appearance.font` | confirm, confirm, safe, safe | `PUT /api/config {features.showToolCalls}`; window |

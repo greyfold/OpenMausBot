@@ -4,7 +4,6 @@ import { useReducer, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { ChatView } from "../../src/components/ChatView";
 import { DesktopCapabilitiesProvider } from "../../src/components/DesktopCapabilities";
-import { setAnalyticsEnabled } from "../../src/lib/analytics";
 import { startCall } from "../../src/lib/call";
 import { initialDesktopCapabilities } from "../../src/lib/desktop";
 import { setLocale } from "../../src/lib/i18n";
@@ -14,7 +13,6 @@ import { BotEditorStore, initialState, reducer, type AppState, type Bot, type Me
 import "../../src/styles.css";
 
 setLocale("en");
-setAnalyticsEnabled(false);
 const params = new URLSearchParams(location.search);
 const state = params.get("state") ?? "listening";
 applySkin((params.get("skin") ?? "midnight") as SkinId);

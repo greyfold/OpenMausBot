@@ -1,10 +1,8 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { CloudAccountState } from "../../electron/cloud-account.mjs";
 import type { CloudOffer, CloudOfferPlan } from "../../electron/cloud-home.mjs";
-vi.mock("@/lib/analytics", () => ({ track: vi.fn() }));
-import { track } from "@/lib/analytics";
 import { setLocale } from "@/lib/i18n";
-import { CLOUD_OFFER_CAMPAIGN, cloudOfferFor, cloudOfferView, reportCloudOffer, type CloudOfferFacts } from "./cloud-offer-popup";
+import { cloudOfferFor, cloudOfferView, type CloudOfferFacts } from "./cloud-offer-popup";
 
 afterEach(() => { setLocale("en"); vi.clearAllMocks(); });
 
@@ -94,16 +92,6 @@ describe("its price lines, only from the Admin's offer", () => {
     setLocale("pt-br");
     expect(cloudOfferView(offer([plan("starter", 1500, 3)])).price).toBe("Planos a partir de $15 por mês");
   });
-});
-
-it("counts shown, clicked and dismissed under its campaign, and nothing else", () => {
-  expect(CLOUD_OFFER_CAMPAIGN).toBe("cloud-offer-2026-12");
-  for (const action of ["shown", "clicked", "dismissed"] as const) reportCloudOffer(action);
-  expect(vi.mocked(track).mock.calls).toEqual([
-    ["cloud_offer_popup", { action: "shown", campaign: "cloud-offer-2026-12" }],
-    ["cloud_offer_popup", { action: "clicked", campaign: "cloud-offer-2026-12" }],
-    ["cloud_offer_popup", { action: "dismissed", campaign: "cloud-offer-2026-12" }],
-  ]);
 });
 
 it("speaks in each pack's own register: du in German, 你 in Traditional Chinese, 해요 in Korean, lower-case ty forms in Polish", async () => {

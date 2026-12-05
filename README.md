@@ -479,9 +479,8 @@ see [Other model providers](apps/docs/content/docs/providers/model-providers.mdx
 
 ## Privacy
 
-Usage analytics are optional and anonymous: product events and a once-a-day count of what is set up, never keys,
-names, addresses or conversations. Turn them off in Settings → General → Usage analytics;
-[`docs/analytics.md`](docs/analytics.md) lists every event and property.
+This build sends no usage analytics: it has no product events, no daily snapshot and no analytics library. The desktop
+app also tells every page its window shows, a server's included, that analytics are off.
 
 ## Support the project
 
