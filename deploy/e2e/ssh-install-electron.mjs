@@ -157,7 +157,7 @@ try {
   log(`machine ${box.name} up; launching the app as ${OLD}`);
   await launch(OLD);
   await until(`document.readyState === "complete" && Boolean(document.querySelector("#root > *"))`, { what: "the app's first page", ms: 120_000 });
-  await inPage(`localStorage.setItem("omb-analytics-opt-out", "1"); localStorage.setItem("omb-email-gate", "skipped"); localStorage.setItem("omb-simple-mode-prompt", "1"); true`);
+  await inPage(`localStorage.setItem("omb-email-gate", "skipped"); localStorage.setItem("omb-simple-mode-prompt", "1"); true`);
 
   log("1. Settings → Devices → Add a device → Your own server → e2e-box → Set up");
   await openDevices();
