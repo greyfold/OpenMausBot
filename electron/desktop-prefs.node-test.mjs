@@ -38,7 +38,7 @@ test("a retired notice stays recordable: a desktop that closed the card still te
 });
 
 test("What's new and the Grok Bot move are the notices a page can record; seen survives a restart; a broken record never stops the app", () => {
-  assert.deepEqual([...DESKTOP_NOTICES], [POPUP, RETIRED, GROK, MODELGO, "teams-2026-11b", "whats-new-2026-11b", "whats-new-2026-11c", "modelgo-offer-2026-12", "cloud-offer-2026-12"]);
+  assert.deepEqual([...DESKTOP_NOTICES], [POPUP, RETIRED, GROK, MODELGO, "teams-2026-11b", "whats-new-2026-11b", "whats-new-2026-11c", "modelgo-offer-2026-12", "cloud-offer-2026-12", "whats-new-2026-12"]);
   let saved = null;
   const writes = [];
   const prefs = createDesktopPrefs({ read: () => saved, write: value => { writes.push(value); saved = structuredClone(value); } });
@@ -62,8 +62,8 @@ test("What's new and the Grok Bot move are the notices a page can record; seen s
   }
 });
 
-test("a record an earlier version kept loses its usage-analytics switch, id and day at its next write", () => {
-  let saved = { seen: [POPUP], analytics: true, analyticsId: "a".repeat(32), activeDay: "2026-11-30", language: "de" };
+test("a record an earlier version kept loses its usage-analytics switch, its ids and its day at its next write", () => {
+  let saved = { seen: [POPUP], analytics: true, analyticsId: "a".repeat(32), checkinId: "b".repeat(32), activeDay: "2026-11-30", language: "de" };
   const prefs = createDesktopPrefs({ read: () => saved, write: value => { saved = structuredClone(value); } });
   prefs.markSeen(GROK);
   assert.deepEqual(saved, { seen: [POPUP, GROK], language: "de" });

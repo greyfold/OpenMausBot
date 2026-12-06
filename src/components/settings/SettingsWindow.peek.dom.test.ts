@@ -37,6 +37,7 @@ vi.mock("../keys/KeysPage", () => ({ KeysPage: marker("keys") }));
 vi.mock("../AutomaticRecoverySettings", () => ({ AutomaticRecoverySettings: marker("backup-model") }));
 vi.mock("../DecisionModelSettings", () => ({ DecisionModelSettings: marker("routing") }));
 vi.mock("../ImageGenerationSettings", () => ({ ImageGenerationSettings: marker("images") }));
+vi.mock("../VideoGenerationSettings", () => ({ VideoGenerationSettings: marker("videos") }));
 vi.mock("../CustomDomainSettings", () => ({ CustomDomainSettings: () => null }));
 vi.mock("../WindowPlaceTitle", () => ({ useWindowPlace: () => null, windowPlaceName: () => "This computer" }));
 
@@ -101,7 +102,7 @@ describe("an Advanced setting found from Simple", () => {
 
   it("opens a row on a page only Advanced lists with just its section, marked, and clearing the search goes back to Overview", async () => {
     flushSync(() => root.render(createElement(SettingsModal)));
-    search("shift+enter");
+    search("keyboard");
     flushSync(() => hit("send-key").click());
     expect(fx.section).toBe("general");
     await vi.waitFor(() => expect(document.querySelector('[data-settings-peek="typing"]')?.textContent).toContain("Advanced setting"));

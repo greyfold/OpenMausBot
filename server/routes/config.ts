@@ -152,9 +152,7 @@ export function createConfigRoutes(deps: ConfigRouteDeps): RouteHandler {
   } = deps;
   return async ({ req, res, url, path, method, auth, json, readBody }) => {
     // API keys are never echoed back: booleans only.
-    if (method === "GET" && path === "/api/config") {
-      return json(res, 200, configForAccess(configStatus(), auth));
-    }
+    if (method === "GET" && path === "/api/config") return json(res, 200, configForAccess(configStatus(), auth));
     if ((method === "PUT" || method === "PATCH") && path === "/api/config") {
       const body = await readBody(req);
       const pairedDevice = fromPairedDevice(req, auth);
