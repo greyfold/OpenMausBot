@@ -12,14 +12,10 @@ export interface DesktopNoticesBridge {
   state(): Promise<DesktopNoticesState>;
   seen(id: string): Promise<void>;
 }
-/** The desktop's own switch, the same on every port its page is served from. */
+/** Security: every page this desktop's window shows, a server's included, reads usage analytics as off, so a server
+ * whose own build still has analytics loads none in this window. */
 export interface DesktopAnalyticsBridge {
-  /** null until a choice is saved; a server's page is told only false, when this desktop turned analytics off. */
-  enabled(): boolean | null;
-  /** This computer's page only: the id the app itself sends its usage events under; null with analytics off. */
-  id?(): string | null;
-  /** This computer's page only. */
-  set?(enabled: boolean): Promise<void>;
+  enabled(): false;
 }
 /** The app's language on this computer, one pick for every page its window shows; main draws its menus, tray, dialogs and
  * notifications in it too. */
@@ -37,12 +33,6 @@ export interface DesktopPrefs {
   /** One of DESKTOP_NOTICES, an announcement card's mark (`announcement:<id>`, `announcement-sponsor:<day>`), or when
    * Announcements was last opened (`announcements-read-<ms>`, the newest kept); anything else is not kept. */
   markSeen(id: string): void;
-  analytics(): boolean | null;
-  setAnalytics(enabled: boolean): void;
-  /** Random, made on first use; null with analytics off, and none is made then. */
-  analyticsId(): string | null;
-  activeDay(): string | null;
-  setActiveDay(day: string): void;
   language(): string | null;
   /** False for anything that is not a locale code or "". */
   setLanguage(language: unknown): boolean;
@@ -113,8 +103,6 @@ export declare function registerDesktopPrefs(options: {
   frame?: { made(): boolean | null; restarts: boolean; changed(): void } | null;
   /** The MausBot Cloud sign-in client: with it, the product-updates question is asked and its answer kept here. */
   cloudAccount?(): import("./updates-consent.mjs").UpdatesConsentClient | null;
-  /** This run sends no analytics whatever the switch says: every page reads the switch as off. */
-  silenced?(): boolean;
   now?: () => number;
   systemName?(): Promise<string | null>;
 }): import("./updates-consent.mjs").UpdatesConsent | null;

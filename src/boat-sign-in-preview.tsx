@@ -87,7 +87,7 @@ function PanelView() {
   return (
     <div className="flex min-h-screen justify-center bg-app px-4 py-10 text-ink">
       <div className="w-full max-w-[420px]">
-        <div data-boat-key className="mt-3 rounded-xl bg-card py-1.5"><KeyRow id="box" via="computer_panel" /></div>
+        <div data-boat-key className="mt-3 rounded-xl bg-card py-1.5"><KeyRow id="box" /></div>
       </div>
     </div>
   );

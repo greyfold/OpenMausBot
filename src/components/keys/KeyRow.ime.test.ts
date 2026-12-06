@@ -28,7 +28,6 @@ vi.mock("./key-save", async (original) => {
   return { ...actual, saveKey: fx.saveKey };
 });
 
-vi.mock("@/lib/analytics", () => ({ track: vi.fn() }));
 
 const { KeyRow } = await import("./KeyRow");
 

@@ -1,24 +1,14 @@
 import type { CloudAccountState } from "../../electron/cloud-account.mjs";
 import type { CloudOffer } from "../../electron/cloud-home.mjs";
 import { CLOUD_TEAM_TIERS } from "../../electron/cloud-team-plan.mjs";
-import { track } from "@/lib/analytics";
 import { buyOfferAllowed, cloudPlanView, usd } from "@/lib/cloud-plan";
 import { t } from "@/lib/i18n";
-import { CLOUD_OFFER_NOTICE } from "@/lib/notices";
 import { whatsNewAudience } from "@/lib/whats-new";
 
-/** The popup's campaign, on its events: its notice id, which a later campaign replaces to show it once more. */
-export const CLOUD_OFFER_CAMPAIGN = CLOUD_OFFER_NOTICE;
 /** Where its Get MausBot Cloud starts a checkout, on the Cloud's funnel. */
 export const CLOUD_OFFER_SOURCE = "update_popup";
 /** How long the window has to be quiet (nothing else on screen, no bot working) before it shows. */
 export const CLOUD_OFFER_IDLE_MS = 4_000;
-
-export type CloudOfferAction = "shown" | "clicked" | "dismissed";
-
-export function reportCloudOffer(action: CloudOfferAction): void {
-  track("cloud_offer_popup", { action, campaign: CLOUD_OFFER_CAMPAIGN });
-}
 
 /** What decides whether this person is offered MausBot Cloud: none of them is the person's own data. */
 export interface CloudOfferFacts {

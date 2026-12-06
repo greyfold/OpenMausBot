@@ -6,7 +6,6 @@ import { AudioLines, Check, ChevronDown, Phone, PhoneOff } from "lucide-react";
 
 import { useShowThreads } from "@/lib/thread-preferences";
 import { openBot, visibleMessages, type Bot } from "@/state/store";
-import { useStoreRef } from "@/state/store-ref";
 import { sameFields, useStoreActions, useStoreDispatch, useStoreSelector } from "@/state/store-select"; import { isNewChatThread } from "@/state/new-chat";
 import { cn } from "@/lib/cn";
 import { useMenuMotion } from "./MenuMotion";
@@ -26,7 +25,6 @@ import { LiveKeyNeeded } from "./LiveKeyNeeded";
 import { liveLineHeldElsewhere } from "./LiveCallBar";
 import { isRoutineApproval, isSkillApproval, pendingApprovals, spokenApprovalPrompt } from "./PendingApproval";
 import { titledCard } from "./ApprovalCard";
-import { callStarted } from "@/lib/product-events";
 import { useDesktopCapabilities } from "./DesktopCapabilities";
 import { callCapabilityHelp, type CallCapabilityHelp } from "@/lib/call-capability";
 import { onCallStartRequest } from "@/lib/call-start-request";
@@ -58,7 +56,6 @@ function liveStartOf(botId: string): { request: number; waiting: number } {
 /** `inverse` (phone composer): a round ink-coloured button with an app-coloured glyph: white on Midnight, dark on Meadow. */
 /** `modeMenu: false` drops the call-mode chevron beside the button, for a composer whose + menu offers the modes. */
 export function CallButton({ bot, placement = "header", fill, ink, inverse, modeMenu }: { bot: Bot; placement?: CallButtonPlacement; fill?: string; ink?: string; inverse?: boolean; modeMenu?: boolean }) {
-  const store = useStoreRef();
   return (
     <CallTargetButton
       placement={placement}
@@ -74,7 +71,6 @@ export function CallButton({ bot, placement = "header", fill, ink, inverse, mode
       setupBotId={bot.id}
       requireExplicitVoices={false}
       liveCapable
-      onStart={(mode) => callStarted(store.state().instances, bot.modelSelection?.instanceId, mode)}
     />
   );
 }
@@ -108,7 +104,7 @@ export function CallTargetButton({
   setupBotId?: string;
   requireExplicitVoices: boolean;
   liveCapable?: boolean;
-  onStart: (mode: CallMode) => void;
+  onStart?: (mode: CallMode) => void;
 }) {
   const { config, liveCall } = useStoreSelector((state) => ({ config: state.config, liveCall: state.liveCall }), sameFields);
   const { dispatch, flushBotPatches } = useStoreActions();
@@ -217,7 +213,7 @@ export function CallTargetButton({
     if (next === "live" && pending.waiting && pending.waiting === pending.request) return;
     const request = ++pending.request;
     if (next === "live" && liveThreadId !== undefined) {
-      onStart("live");
+      onStart?.("live");
       const live = async (thread: string) => {
         const saved = await flushBotPatches?.(targetId);
         if (pending.waiting === request) pending.waiting = 0;
@@ -236,7 +232,7 @@ export function CallTargetButton({
       setHelpOpen(true);
       return;
     }
-    onStart("turns");
+    onStart?.("turns");
     startCall(targetId);
   };
 

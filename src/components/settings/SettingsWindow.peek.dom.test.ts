@@ -30,7 +30,6 @@ vi.mock("@/state/store", async (original) => {
   };
 });
 vi.mock("@/lib/interface-mode", () => ({ useAdvancedMode: () => false, setAdvancedMode: fx.setAdvancedMode }));
-vi.mock("@/lib/analytics", () => ({ analyticsEnabled: () => false, setAnalyticsEnabled: vi.fn(), track: vi.fn(), onAnalyticsChange: () => () => {}, remoteIconsAllowed: () => false }));
 vi.mock("@/lib/use-owner-or-admin", () => ({ useOwnerOrAdmin: () => true }));
 vi.mock("../DesktopCapabilities", () => ({ useDesktopCapabilities: () => ({ capabilities: {} }) }));
 vi.mock("../EnginesSettings", () => ({ EnginesSettings: marker("engines") }));
@@ -116,17 +115,6 @@ describe("an Advanced setting found from Simple", () => {
     search("");
     expect(fx.section).toBe("overview");
     expect(document.querySelector("[data-settings-peek]")).toBeNull();
-  });
-
-  it("finds usage data on Privacy, a page Simple lists too, with no Advanced mark", async () => {
-    flushSync(() => root.render(createElement(SettingsModal)));
-    search("analytics");
-    flushSync(() => hit("analytics").click());
-    expect(fx.section).toBe("privacy");
-    await vi.waitFor(() => expect(body().querySelector('[data-settings-block="privacy"]')).not.toBeNull());
-    expect(body().textContent).toContain("Share usage data and fetch website icons");
-    expect(document.querySelector("[data-settings-peek]")).toBeNull();
-    expect(fx.setAdvancedMode).not.toHaveBeenCalled();
   });
 
   it("opens a page only Advanced lists whole, at its Simple level, with the mark beside its title", async () => {

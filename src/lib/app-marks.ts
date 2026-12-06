@@ -71,5 +71,3 @@ function luminance(hex: string): number {
 export const inkMark = (logo: AppLogo): boolean => luminance(logo.hex) < 0.12;
 /** A light tile carries dark text. */
 export const lightTile = (hex: string): boolean => luminance(hex) > 0.6;
-
-export const faviconUrl = (domain: string): string => `https://www.google.com/s2/favicons?domain=${encodeURIComponent(hostOf(domain))}&sz=64`;

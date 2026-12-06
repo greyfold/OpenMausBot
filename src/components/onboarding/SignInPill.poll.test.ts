@@ -31,7 +31,6 @@ vi.mock("@/state/store", async (importOriginal) => {
   };
 });
 vi.mock("@/lib/app-links", () => ({ openExternalLink: vi.fn(async () => {}) }));
-vi.mock("@/lib/product-events", () => ({ engineSignedIn: vi.fn() }));
 vi.mock("@/components/ClaudeSignIn", async () => {
   const { useStoreSelector } = await import("@/state/store-select");
   const { claudeSignInWay } = await import("@/lib/claude-sign-in");

@@ -2,7 +2,6 @@ import { useState } from "react";
 import { api, type InstanceInfo } from "@/state/store";
 import { useStoreActions } from "@/state/store-select";
 import { t } from "@/lib/i18n";
-import { keySaved } from "@/lib/product-events";
 import { GLM_ENDPOINTS } from "../../shared/glm-provider";
 import { cn } from "@/lib/cn";
 import { KEY_FIELD } from "./keys/KeyRow";
@@ -20,14 +19,12 @@ export function useAddServer() {
     setError(null);
     return api("/api/instances/openai-compat", { method: "POST", body: JSON.stringify(body) }).then(
       async (created) => {
-        keySaved("custom_endpoint", "settings", "unverified");
         if (Array.isArray(created.instances)) dispatch({ type: "instances", instances: created.instances as InstanceInfo[] });
         else await refreshInstances({ reportErrors: true });
         if (typeof created.instanceId === "string") onAdded?.(created.instanceId);
         return true;
       },
       (cause: unknown) => {
-        keySaved("custom_endpoint", "settings", "error");
         setError(cause instanceof Error && cause.message ? cause.message : t("apiInstances.failed"));
         return false;
       },

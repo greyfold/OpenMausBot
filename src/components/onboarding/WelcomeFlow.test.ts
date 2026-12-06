@@ -10,11 +10,11 @@ import { WHATS_NEW_COVERS, WHATS_NEW_NOTICE } from "@/lib/notices";
 import { EMPTY_ONBOARDING, MET_CHIEF_HINT, WELCOME_VERSION } from "@/lib/onboarding";
 import type { InstanceInfo } from "@/state/store";
 
-const f = vi.hoisted(() => ({ state: {} as Record<string, unknown>, dispatch: vi.fn(), api: vi.fn(), onDone: vi.fn(), track: vi.fn(),
-  checks: [] as string[], usageData: vi.fn() }));
+const f = vi.hoisted(() => ({ state: {} as Record<string, unknown>, dispatch: vi.fn(), api: vi.fn(), onDone: vi.fn(),
+  checks: [] as string[] }));
 vi.mock("@/state/store", () => ({ useStore: () => ({ state: f.state, dispatch: f.dispatch }), api: f.api }));
 vi.mock("@/state/api", () => ({ api: f.api }));
-vi.mock("@/lib/analytics", () => ({ track: f.track, setEmailGateDone: vi.fn(), emailGateDone: () => false, setAnalyticsEnabled: f.usageData }));
+vi.mock("@/lib/email-gate", () => ({ setEmailGateDone: vi.fn(), emailGateDone: () => false }));
 vi.mock("@/components/Avatar", () => ({ BotAvatar: () => null, MausAvatar: () => null }));
 vi.mock("@/components/EngineSetup", async (original) => {
   const { createElement: h } = await import("react");
@@ -52,7 +52,6 @@ const show = async (extra: Record<string, unknown> = {}) => {
   await act(async () => { root.render(createElement(WelcomeFlow, { onDone: f.onDone, ...extra })); });
 };
 const saved = () => f.api.mock.calls.filter(([path, init]) => path === "/api/config" && init?.method === "PUT").map(([, init]) => JSON.parse(init.body));
-const completed = () => f.track.mock.calls.filter(([event]) => event === "onboarding_completed").map(([, props]) => props);
 
 beforeEach(() => {
   setLocale("en");
@@ -60,9 +59,7 @@ beforeEach(() => {
   sessionStorage.clear();
   f.dispatch.mockReset();
   f.onDone.mockReset();
-  f.track.mockReset();
   f.api.mockReset();
-  f.usageData.mockReset();
   f.checks = [];
   f.api.mockImplementation(async (path: string, init?: { body?: string }) => {
     if (path.endsWith("/check")) { f.checks.push(path); return { ok: true }; }
@@ -89,7 +86,6 @@ describe("a new install with an AI working", () => {
     expect(f.dispatch).toHaveBeenCalledWith({ type: "updateBot", botId: "maus", patch: { welcomed: true } });
     expect(introStaged("maus"), "its first messages arrive one at a time").toBe(true);
     expect(f.checks, "nothing is sent to the AI").toEqual([]);
-    expect(completed()).toEqual([{ reason: "completed", at: "chat", replay: false }]);
     await act(async () => {});
     expect(saved()).toEqual([{ onboarding: expect.objectContaining({ version: WELCOME_VERSION, hintsSeen: [MET_CHIEF_HINT, ...whatsNew] }) }]);
   });
@@ -155,50 +151,6 @@ describe("What's new", () => {
   });
 });
 
-describe("the usage-data box", () => {
-  const box = () => host.querySelector<HTMLInputElement>("[data-welcome-usage-data]");
-  const privacy = () => saved().filter((patch) => patch.privacy).map((patch) => patch.privacy);
-
-  it("is ticked on the first screen, links to the privacy docs, and left ticked keeps usage data on, here and on the server", async () => {
-    f.state = { ...f.state, instances: [signIn()] };
-    await show();
-    expect(box()?.checked).toBe(true);
-    expect(box()!.closest("label")!.querySelector("a")?.getAttribute("href")).toBe("https://docs.openmausbot.com/docs/security/analytics");
-    await press("Set up later");
-    expect(f.usageData).toHaveBeenCalledExactlyOnceWith(true);
-    expect(privacy()).toEqual([{ usageData: true }]);
-  });
-
-  it("unticked, keeps it off, here and on the server", async () => {
-    f.state = { ...f.state, instances: [signIn()] };
-    await show();
-    await act(async () => { box()!.click(); });
-    expect(box()?.checked).toBe(false);
-    await press("Set up later");
-    expect(f.usageData).toHaveBeenCalledExactlyOnceWith(false);
-    expect(privacy()).toEqual([{ usageData: false }]);
-  });
-
-  it("starts unticked where usage data was turned off before, so showing the welcome again never turns it back on", async () => {
-    await (await import("@/lib/usage-data")).setLocalUsageChoice(false);
-    f.state = { ...f.state, instances: [signIn()] };
-    await show();
-    expect(box()?.checked).toBe(false);
-    await press("Set up later");
-    expect(f.usageData).toHaveBeenCalledExactlyOnceWith(false);
-    await (await import("@/lib/usage-data")).setLocalUsageChoice(true);
-  });
-
-  it("is not shown when no screen is: the choice kept stands", async () => {
-    await (await import("@/lib/usage-data")).setLocalUsageChoice(false);
-    await show();
-    expect(box()).toBeNull();
-    expect(localStorage.getItem("omb-analytics-opt-out")).toBe("1");
-    expect(privacy()).toEqual([]);
-    await (await import("@/lib/usage-data")).setLocalUsageChoice(true);
-  });
-});
-
 describe("with no AI working yet", () => {
   it("shows one screen with the sign-ins and nothing that looks like it works but doesn't", async () => {
     f.state = { ...f.state, instances: [signIn()] };
@@ -211,7 +163,6 @@ describe("with no AI working yet", () => {
     expect(button("Other ways to connect")).toBeDefined();
     expect(host.querySelector("[data-engine-setup]"), "no setup card on the screen itself").toBeNull();
     expect(f.onDone).not.toHaveBeenCalled();
-    expect(f.track).toHaveBeenCalledWith("onboarding_step", { step: "meet", replay: false });
   });
 
   it("Set up later lands in MausBot's chat as well", async () => {
@@ -220,7 +171,6 @@ describe("with no AI working yet", () => {
     await press("Set up later");
     expect(f.onDone).toHaveBeenCalledExactlyOnceWith("maus");
     expect(introStaged("maus")).toBe(true);
-    expect(completed()).toEqual([{ reason: "skipped", at: "meet", replay: false }]);
   });
 
   it("lands in the chat once a newly connected AI has answered its one test message", async () => {
@@ -232,7 +182,6 @@ describe("with no AI working yet", () => {
     await act(async () => {});
     expect(f.checks).toEqual(["/api/instances/claude/check"]);
     expect(f.onDone).toHaveBeenCalledExactlyOnceWith("maus");
-    expect(completed()).toEqual([{ reason: "completed", at: "meet", replay: false }]);
   });
 
   it("asks for an AI whose test message got no answer, and says why", async () => {

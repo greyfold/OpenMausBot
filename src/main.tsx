@@ -19,7 +19,6 @@ import { TEAM_LEFT_REFUSAL } from "../shared/cloud-hints";
 import { HomeScreen, SignedOutAtHome } from "./components/HomeScreen";
 import { PageBoundary } from "./components/PageBoundary";
 import { endedBeforeReload, forgetEndedSession } from "./lib/session-ended";
-import { signInGateShown } from "./lib/sign-in-gate";
 import { startDesktopLaunchMarks } from "./lib/launch-marks";
 import { serverFetch } from "./lib/relay-server";
 import "./styles.css";
@@ -60,11 +59,9 @@ async function chooseRoot(): Promise<React.ReactNode> {
   const session = await readSessionState();
   if (session.kind === "unauthenticated") {
     if (session.errorKey === "serverError.auth.teamLeft" || session.error === TEAM_LEFT_REFUSAL) {
-      signInGateShown("team_left");
       return <TeamLeftPage team={await teamName()} />;
     }
     const ended = endedBeforeReload();
-    signInGateShown(ended ? "session_ended" : "signed_out");
     const pair = (
       <PairPage
         initialCode={null}
@@ -77,7 +74,6 @@ async function chooseRoot(): Promise<React.ReactNode> {
   forgetEndedSession();
   if (session.kind === "session") rememberTeamSignIn(session.teamSignIn);
   if (session.kind === "loopback" && session.trust === "service") {
-    signInGateShown("service_trust");
     return <PairPage initialCode={null} reason={t("pair.serviceTrust")} />;
   }
   if (location.pathname === "/desktop-viewer") {

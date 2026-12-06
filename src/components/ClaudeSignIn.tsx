@@ -7,7 +7,6 @@ import { openExternalLink } from "@/lib/app-links";
 import { useCopyFeedback } from "@/lib/copy-text";
 import { cn } from "@/lib/cn";
 import { CopySignInLink, opensLinkLater, SignInPlaceNote, useRemoteSignInPlace } from "./SignInPlace";
-import { engineSignedIn } from "@/lib/product-events";
 import {
   claudeRenewalDue, claudeRenewalText, claudeSignInCommand, claudeSignInEndsText, claudeSignInWay, claudeWayFor, watchTerminalSignIn, type ClaudeSignInWay,
 } from "@/lib/claude-sign-in";
@@ -171,7 +170,6 @@ function InAppSignIn({ instance, own, onDone, onStart }: {
 
   const succeeded = async () => {
     setAuth({ phase: "succeeded", flowId: null, authorizationUrl: null, expiresAt: null });
-    engineSignedIn("claude", "code");
     // The sign-in already succeeded: a failed catalog refresh must not read as a failed sign-in.
     try { await refreshInstances(); } catch {}
     try { await refreshModels(instanceId); } catch {}

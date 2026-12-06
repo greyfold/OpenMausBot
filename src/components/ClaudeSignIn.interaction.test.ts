@@ -6,9 +6,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { AppState, InstanceInfo } from "@/state/store";
 import type { StoreSource } from "@/state/store-context";
 
-const fixture = vi.hoisted(() => ({ api: vi.fn(), openExternal: vi.fn(), track: vi.fn() }));
+const fixture = vi.hoisted(() => ({ api: vi.fn(), openExternal: vi.fn() }));
 vi.mock("@/state/store", async (original) => ({ ...await original<typeof import("@/state/store")>(), api: fixture.api }));
-vi.mock("@/lib/analytics", () => ({ track: fixture.track }));
 vi.mock("@/lib/app-links", () => ({ openExternalLink: fixture.openExternal }));
 const { ApiError } = await import("@/state/store");
 const { StoreSourceContext } = await import("@/state/store-context");
@@ -65,7 +64,6 @@ beforeEach(() => {
   vi.useFakeTimers();
   fixture.api.mockReset();
   fixture.openExternal.mockReset().mockResolvedValue(undefined);
-  fixture.track.mockReset();
   refreshInstances.mockClear();
   refreshModels.mockClear();
   state = {};
@@ -169,10 +167,8 @@ describe("away from the computer (in the app)", () => {
     expect(paths().filter((path) => path.endsWith("/auth/complete"))).toHaveLength(1);
     expect(onDone).toHaveBeenCalledWith(true);
     expect(refreshModels).toHaveBeenCalledWith("claude");
-    expect(fixture.track.mock.calls).toEqual([["engine_signed_in", { engine: "claude", method: "code" }]]);
     expect(container.innerHTML).not.toContain("alice-12345678");
     expect(setItem.mock.calls.flat().join(" ")).not.toContain("alice-12345678");
-    expect(JSON.stringify(fixture.track.mock.calls)).not.toContain("alice-12345678");
   });
 
   it("keeps the flow open after a code Claude Code never took, with the field empty for the right one", async () => {
@@ -183,7 +179,6 @@ describe("away from the computer (in the app)", () => {
     expect(container.querySelector("[role=alert]")?.textContent).toBe(refused);
     expect(container.querySelector<HTMLInputElement>("[data-claude-code] input")!.value).toBe("");
     expect(container.innerHTML).not.toContain("alice-12345678");
-    expect(fixture.track).not.toHaveBeenCalled();
   });
 
   it("ends the flow with Claude Code's own words when it refuses the code", async () => {

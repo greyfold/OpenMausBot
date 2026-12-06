@@ -38,9 +38,8 @@ export const MODELGO_OFFER_NOTICE = "modelgo-offer-2026-11";
 export const WHATS_NEW_COVERS = [PREVIOUS_WHATS_NEW_NOTICE, OLDER_WHATS_NEW_NOTICE, EARLIER_WHATS_NEW_NOTICE, TEAMS_NOTICE, MODELGO_OFFER_NOTICE] as const;
 /** The sponsor's card for ModelGo, once more on its own: each person sees it once (on a Team Cloud, each Owner and Admin),
  * wherever ModelGo may be offered and it is not set up yet, after What's new and every notice to act on, before the star.
- * Only closing or using it counts it as seen. Counted on modelgo_offer with MODELGO_CARD_CAMPAIGN. */
+ * Only closing or using it counts it as seen. */
 export const MODELGO_CARD_NOTICE = "modelgo-offer-2026-12";
-export const MODELGO_CARD_CAMPAIGN = "2026-12";
 /** The MausBot Cloud popup (src/lib/cloud-offer-popup.ts): once per desktop, to someone on this computer's page with no Cloud
  * plan, the first time the window is quiet after this update, ahead of What's new and every other offer. Get MausBot Cloud,
  * Not now, the X and Escape count it seen; a new id shows it once more. */
