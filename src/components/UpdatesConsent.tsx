@@ -6,7 +6,6 @@ import { Layer } from "./Layer";
 import { productName } from "@/lib/brand";
 import { SettingRow, Switch } from "./SettingsPrimitives";
 
-export const UPDATES_CONSENT_POPUP = "[data-updates-consent-popup]";
 const TITLE = "updates-consent-title";
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PRIMARY = "inline-flex min-h-10 items-center justify-center gap-1.5 rounded-lg bg-accent px-4 py-2 text-[14px] font-medium text-accent-ink hover:opacity-90 disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus";
