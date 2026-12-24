@@ -8,8 +8,7 @@ import { useStoreDispatch, useStoreSelector } from "@/state/store-select";
 import { loadAppCards } from "./bot-settings/useBotApps";
 import { preloadConnectedApps } from "@/lib/connected-apps";
 import { bundledLogo } from "@/lib/app-marks";
-import { useRemoteIcons } from "@/lib/privacy-switches";
-import { AppMark, LetterTile, remoteIconSources, type ToolkitCard } from "./ServiceIcon";
+import { AppMark, LetterTile, type ToolkitCard } from "./ServiceIcon";
 import { ELEVATED_CONTROL, ELEVATED_HOVER } from "./elevated";
 import { SIMPLE_TOP_BUTTON } from "./SidebarSimpleTop";
 
@@ -52,15 +51,10 @@ function useSidebarApps(): SidebarApps {
 }
 
 function AppFaceIcon({ face, className }: { face: AppFace; className?: string }) {
-  const remote = useRemoteIcons();
   const logo = bundledLogo(face);
-  const sources = remoteIconSources(face, remote);
-  const [failed, setFailed] = useState(0);
-  const src = sources[failed];
   return (
     <span data-app-face={face.slug} className={cn("flex size-[18px] shrink-0 items-center justify-center overflow-hidden rounded-md p-px motion-safe:transition-colors group-hover/apps:bg-white group-focus-visible/apps:bg-white", className)}>
       {logo ? <AppMark logo={logo} className="size-4" />
-        : src ? <img src={src} alt="" draggable={false} referrerPolicy="no-referrer" className="size-4 object-contain" onError={() => setFailed((count) => count + 1)} />
         : <LetterTile card={face} className="size-4 rounded-[4px] text-[10px] leading-none" />}
     </span>
   );

@@ -109,8 +109,6 @@ export interface ConfigRouteDeps {
   policyModelRefusal(instance: { instanceId: string; driverKind: string }): string | undefined;
   browserSessionSpec(binaryPath: string, session: string, profile: string | undefined): { command: string; env: Record<string, string> };
   configStatus(): ConfigStatus;
-  /** A page read the server's settings: it is open, for the daily check-in. */
-  opened?(): void;
   /** What this caller is shown: a client sees configured-or-not only; on a Team Cloud the profile is the caller's own. */
   configForAccess(status: ConfigStatus, auth: RequestAuth): unknown;
   /** A Team Cloud only: Settings → Profile saves the signed-in person's own profile, never the server's. False: nobody
@@ -154,10 +152,7 @@ export function createConfigRoutes(deps: ConfigRouteDeps): RouteHandler {
   } = deps;
   return async ({ req, res, url, path, method, auth, json, readBody }) => {
     // API keys are never echoed back: booleans only.
-    if (method === "GET" && path === "/api/config") {
-      deps.opened?.();
-      return json(res, 200, configForAccess(configStatus(), auth));
-    }
+    if (method === "GET" && path === "/api/config") return json(res, 200, configForAccess(configStatus(), auth));
     if ((method === "PUT" || method === "PATCH") && path === "/api/config") {
       const body = await readBody(req);
       const pairedDevice = fromPairedDevice(req, auth);

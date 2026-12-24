@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from "react";
 import { AlertTriangle, Check, Copy, Download, ExternalLink, KeyRound, Loader2, LogIn, TerminalSquare, X } from "lucide-react";
 import { api, ApiError, type InstanceInfo, useStore } from "@/state/store";
 import { cn } from "@/lib/cn";
-import { useSignInStarted } from "@/lib/connect-ai-events";
 import { intlLocale, t } from "@/lib/i18n";
 import { engineDisplayName } from "@/lib/engine-name";
 import { copyText } from "@/lib/copy-text";
@@ -314,7 +313,6 @@ function ManagedEngineSetup({ instance, signInOnly, autoStart = false, onDone }:
   onDone?: () => void;
 }) {
   const { state, refreshInstances, refreshModels } = useStore();
-  const signInStarted = useSignInStarted(instance.instanceId);
   const [busy, setBusy] = useState<"install" | "signin" | "complete" | "check" | null>(null);
   const [cancelling, setCancelling] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -415,7 +413,6 @@ function ManagedEngineSetup({ instance, signInOnly, autoStart = false, onDone }:
 
   const signIn = () => run("signin", async () => {
     if (flow) return openLink(flow.authorizationUrl);
-    signInStarted();
     const start: Promise<GoogleStart> = api(`/api/instances/${encodeURIComponent(instance.instanceId)}/auth/start`, { method: "POST" });
     starting.current = start;
     const { auth } = await start.finally(() => { starting.current = null; });
@@ -634,7 +631,7 @@ function ApiKeyEngineSetup({ instance, className, unframed, configured = false }
       {!inline && isApiKeyEngine(instance) && needsSignIn(instance) && (
         <p role="alert" className="mt-2 text-[12px] leading-relaxed text-danger">{t("engineSetup.apiKey.rejected")}</p>
       )}
-      {inline ? <KeyRow id={inline} bare via="model_picker" rejected={isApiKeyEngine(instance) && needsSignIn(instance)} className="mt-2 px-0 pb-0" /> : !remote && (
+      {inline ? <KeyRow id={inline} bare rejected={isApiKeyEngine(instance) && needsSignIn(instance)} className="mt-2 px-0 pb-0" /> : !remote && (
         <button
           type="button"
           onClick={() => dispatch(openKeysFor(instance))}
@@ -686,7 +683,6 @@ export function EngineSetup({
   inAccount?: boolean;
 }) {
   const { state } = useStore();
-  const signInStarted = useSignInStarted(instance.instanceId);
   const claudeWay = claudeWayFor(instance, useClaudeSignInWay());
   const cloudHome = state.config?.cloudHome === true;
   const install = instance.install;
@@ -792,10 +788,10 @@ export function EngineSetup({
       )}
 
       {engineBrowserSignIn ? (
-        <EngineBrowserSignIn key={instance.instanceId} instanceId={instance.instanceId} name={engineDisplayName(instance)} onStart={signInStarted} />
+        <EngineBrowserSignIn key={instance.instanceId} instanceId={instance.instanceId} name={engineDisplayName(instance)} />
       ) : deviceSignIn || browserSignIn ? (
         <>
-          <DeviceSignIn key={instance.instanceId} instanceId={instance.instanceId} browserPkce={browserSignIn} provider={provider} onStart={signInStarted} />
+          <DeviceSignIn key={instance.instanceId} instanceId={instance.instanceId} browserPkce={browserSignIn} provider={provider} />
           {deviceSignIn && provider !== "codex" && signInCommand && serverTerminal(cloudHome) && (
             <details className="mt-2 rounded-lg border border-hairline/50 bg-app px-2.5 py-2 text-[12px] text-ink-secondary">
               <summary className="cursor-pointer select-none">{t("engineSetup.preferTerminal")}</summary>
@@ -804,7 +800,7 @@ export function EngineSetup({
           )}
         </>
       ) : claudeSignIn ? (
-        <ClaudeSignIn key={instance.instanceId} instance={instance} own={instance.ownSignIn === true} onStart={signInStarted} />
+        <ClaudeSignIn key={instance.instanceId} instance={instance} own={instance.ownSignIn === true} />
       ) : install.server && !signInOnly ? (
         <ServerEngineInstall instance={instance} mode="install" command={installCommand} />
       ) : install.managed ? (

@@ -21,7 +21,7 @@ const mount = async (element: ReturnType<typeof createElement>) => {
   roots.push(root);
   await act(async () => { root.render(element); });
 };
-const showPopup = () => mount(createElement(WhatsNewPopup, { view: VIEW, report: () => {}, onBuy: () => {}, onDone: done }));
+const showPopup = () => mount(createElement(WhatsNewPopup, { view: VIEW, onBuy: () => {}, onDone: done }));
 
 beforeEach(() => { setLocale("en"); roots = []; done.mockClear(); });
 afterEach(async () => { for (const root of roots) await act(async () => root.unmount()); document.body.replaceChildren(); vi.useRealTimers(); });
@@ -57,7 +57,7 @@ it("any dialog on screen counts, modal or not, the tour's cards and the card tha
   const inside = document.querySelector('[role="dialog"]')!.appendChild(document.createElement("div"));
   inside.setAttribute("role", "alertdialog");
   expect(otherDialogOpen(), "inside the popup").toBe(false);
-  for (const own of ["data-simple-mode-prompt", "data-updates-consent-popup"]) {
+  for (const own of ["data-simple-mode-prompt"]) {
     const popup = document.body.appendChild(document.createElement("div"));
     popup.setAttribute(own, ""); popup.setAttribute("role", "dialog");
     expect(otherDialogOpen(), own).toBe(false);

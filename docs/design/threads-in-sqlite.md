@@ -479,7 +479,7 @@ process stops first, the next load-compare sees the difference, rebuilds those r
   until the next flush. A row that changes between slices is simply dirty in the later one.
 - **Reports.** `passes` and `rowsCompared`, as well as `mismatches`, `missing`, `extra`, `order` and `duplicates`.
   These go into the log, the doctor, and the health report's `threadRows` counts on servers that send one. Desktops
-  send no telemetry (`server/daily-checkin.ts:1-3`), so their counts stay local.
+  send no telemetry, so their counts stay local.
 - **Unflipped mismatch.** The owner's rows are rebuilt from memory. `flip_blocked = "mismatch"` is set and
   `cleanStreak` goes to 0.
 - **Clearing `flip_blocked`.** It is cleared only by three consecutive clean full passes spanning at least 24 hours,

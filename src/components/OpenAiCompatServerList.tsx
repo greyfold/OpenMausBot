@@ -3,7 +3,6 @@ import { Pencil, RotateCw, Trash2 } from "lucide-react";
 import { api, type InstanceInfo } from "@/state/store";
 import { useStoreActions, useStoreSelector } from "@/state/store-select";
 import { t } from "@/lib/i18n";
-import { keySaved } from "@/lib/product-events";
 import { addedServers } from "@/lib/openai-compat-endpoints";
 import { cn } from "@/lib/cn";
 import { useAdvancedMode } from "@/lib/interface-mode";
@@ -134,8 +133,8 @@ function AddedServers({ servers }: { servers: ReturnType<typeof addedServers> })
       method: "POST",
       body: JSON.stringify({ displayName: name.trim(), url: url.trim(), key: key.trim(), ...(modelIds(models).length ? { models: modelIds(models) } : {}), ...(advanced && local ? { local: true } : {}) }),
     }).then(
-      (added) => { keySaved("custom_endpoint", "settings", "unverified"); return added; },
-      (cause: unknown) => { keySaved("custom_endpoint", "settings", "error"); throw cause; },
+      (added) => { return added; },
+      (cause: unknown) => { throw cause; },
     ),
     () => { setName(""); setUrl(""); setKey(""); setModels(""); setLocal(false); },
   );

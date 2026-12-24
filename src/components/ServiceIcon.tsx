@@ -1,8 +1,6 @@
-import { useState } from "react";
-import { bundledLogo, faviconUrl, inkMark, lightTile, tileColour, type AppIconCard } from "@/lib/app-marks";
+import { bundledLogo, inkMark, lightTile, tileColour, type AppIconCard } from "@/lib/app-marks";
 import type { AppLogo } from "@/lib/app-logos";
 import { cn } from "@/lib/cn";
-import { useRemoteIcons } from "@/lib/privacy-switches";
 
 /** One connectable app as the Apps catalog lists it. */
 export interface ToolkitCard {
@@ -16,12 +14,6 @@ export interface ToolkitCard {
 }
 
 export type IconCard = Pick<ToolkitCard, "logo" | "domain" | "label"> & { slug?: string | null };
-
-/** The remote pictures an app's icon may try, in order: none while usage data is off, or when its mark ships with the app. */
-export function remoteIconSources(card: IconCard, remote: boolean): string[] {
-  if (!remote || bundledLogo(card)) return [];
-  return [card.logo, card.domain ? faviconUrl(card.domain) : null].filter((src): src is string => Boolean(src));
-}
 
 export function AppMark({ logo, className }: { logo: AppLogo; className?: string }) {
   const ink = inkMark(logo);
@@ -42,17 +34,10 @@ export function LetterTile({ card, className }: { card: AppIconCard; className?:
   );
 }
 
-/** An app's own mark when it ships with the app; else, while usage data is on, its logo, then its site's favicon; else
- * its initial on a tile in its colour. */
+/** Security: an app's icon is its own mark when it ships with the app, else its initial on a tile in its colour; no
+ * icon is fetched, so no logo or favicon service learns which apps are shown. */
 export function ServiceIcon({ card, className = "size-11" }: { card: IconCard; className?: string }) {
-  const remote = useRemoteIcons();
   const logo = bundledLogo(card);
-  const sources = remoteIconSources(card, remote);
-  const [failed, setFailed] = useState(0);
   if (logo) return <AppMark logo={logo} className={cn("rounded-xl", className)} />;
-  const src = sources[failed];
-  if (src) {
-    return <img src={src} alt="" loading="lazy" referrerPolicy="no-referrer" className={cn("rounded-xl object-contain", className)} onError={() => setFailed((count) => count + 1)} />;
-  }
   return <LetterTile card={card} className={cn("rounded-xl text-[15px]", className)} />;
 }

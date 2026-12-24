@@ -6,13 +6,10 @@ import { chatgptPlanLink, deviceSignInProvider, type DeviceSignInStatus } from "
 import { engineReady } from "@/components/EngineLibrary";
 import { needsSignIn } from "@/components/EngineSetup";
 import { openExternalLink } from "@/lib/app-links";
-import type { ConnectAiPlace } from "@/lib/analytics-allowlist";
-import { connectAiStep, useConnectAiPlace, useConnectAiSteps } from "@/lib/connect-ai-events";
 import { useCopyFeedback } from "@/lib/copy-text";
 import { t } from "@/lib/i18n";
 import { plainSignIn } from "@/lib/onboarding";
 import { claudeSignInOffered, watchTerminalSignIn, claudeWayFor, type ClaudeSignInWay } from "@/lib/claude-sign-in";
-import { engineSignedIn } from "@/lib/product-events";
 import { api, ApiError, type InstanceInfo } from "@/state/store";
 import { deviceSignInLink, isDeviceSignInCode } from "../../../shared/device-sign-in";
 
@@ -47,8 +44,8 @@ function claudeTerminal(instance: InstanceInfo | undefined, way: ClaudeSignInWay
 
 /** One AI connected from the first screen's pill: installed (when the app installs it), signed in on the provider's
  * page, and the code pasted or shown in the same place. A finished sign-in refreshes the AIs, where the welcome's test
- * message takes over. `place` names the first-run flow for usage analytics. */
-export function useSignInPill(instance: InstanceInfo | undefined, place: ConnectAiPlace | null = null) {
+ * message takes over. */
+export function useSignInPill(instance: InstanceInfo | undefined) {
   const { refreshInstances, refreshModels } = useStoreActions();
   const way = useClaudeSignInWay();
   const terminal = claudeTerminal(instance, way);
@@ -62,9 +59,7 @@ export function useSignInPill(instance: InstanceInfo | undefined, place: Connect
   const live = useRef(true);
   useEffect(() => () => { live.current = false; }, []);
 
-  const done = useCallback(async (counted = true) => {
-    if (counted) engineSignedIn(method === "paste-code" ? "claude" : provider,
-      method === "browser-pkce" ? "browser" : method === "paste-code" ? "code" : "device_code");
+  const done = useCallback(async () => {
     try { await refreshInstances(); } catch {}
     try { await refreshModels(id); } catch {}
     if (live.current) setSlot({ kind: "start" });
@@ -90,7 +85,6 @@ export function useSignInPill(instance: InstanceInfo | undefined, place: Connect
   const start = async () => {
     setSlot({ kind: "busy" });
     setError(null);
-    if (place) connectAiStep("sign_in_started", place, { driverKind: instance?.driverKind ?? "" });
     try {
       if (terminal) {
         await api(`${base}/auth/terminal`, { method: "POST", body: JSON.stringify({}) });
@@ -132,7 +126,7 @@ export function useSignInPill(instance: InstanceInfo | undefined, place: Connect
   const inTerminal = slot.kind === "terminal";
   useEffect(() => {
     if (!inTerminal) return;
-    if (signedIn) return void done(false);
+    if (signedIn) return void done();
     return watchTerminalSignIn(id, api, () => refreshInstances(), () => setSlot({ kind: "start" }));
   }, [inTerminal, signedIn, done, refreshInstances, id]);
 
@@ -229,7 +223,6 @@ export function SignInPill({ pill, instance, name = instance?.displayName ?? "",
   onPick?: () => void;
 }) {
   const { slot, install, start, submit, way } = pill;
-  const step = useConnectAiSteps(useConnectAiPlace());
   const look = quiet ? QUIET_PILL : PILL;
   if (waiting || slot.kind === "busy" || slot.kind === "waiting" || slot.kind === "terminal") {
     const link = slot.kind === "waiting" ? slot.link : null;
@@ -251,7 +244,6 @@ export function SignInPill({ pill, instance, name = instance?.displayName ?? "",
   return (
     <button type="button" data-primary={quiet ? undefined : ""} data-sign-in={action} className={look}
       onClick={() => {
-        step("chosen", { driverKind: instance?.driverKind ?? "" });
         onPick?.();
         if (action === "install") void install();
         else if (action === "sign-in") void start();
